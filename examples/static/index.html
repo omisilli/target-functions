@@ -83,8 +83,10 @@
                     border-color 0.15s,
                     background 0.15s;
             }
-            .btn:hover {
-                border-color: var(--muted);
+            @media (hover: hover) {
+                .btn:hover {
+                    border-color: var(--muted);
+                }
             }
             /* The top bar's buttons fill while their drawer is open. Only
                theirs: "Open all" opens several things, and is "expanded"
@@ -324,9 +326,11 @@
                 color: var(--muted);
                 text-decoration: none;
             }
-            .sf-body a:hover {
-                color: var(--fg);
-                text-decoration: underline;
+            @media (hover: hover) {
+                .sf-body a:hover {
+                    color: var(--fg);
+                    text-decoration: underline;
+                }
             }
             /* A computer: titles, not buttons — every column open. */
             @media (width >= 62rem) {
@@ -445,8 +449,10 @@
                 color: inherit;
                 text-decoration: none;
             }
-            .drawer nav a:hover {
-                background: var(--code-bg);
+            @media (hover: hover) {
+                .drawer nav a:hover {
+                    background: var(--code-bg);
+                }
             }
 
             /* Tabs: one panel at a time. The open tab is the one whose
