@@ -28,11 +28,11 @@ by double-clicking:
 ```html
 <link
     rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.1/index.css"
+    href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.2/index.css"
 />
 
 <script type="module">
-    import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.1/dist/index.js";
+    import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.2/dist/index.js";
 
     initTargetFunctions();
 </script>
