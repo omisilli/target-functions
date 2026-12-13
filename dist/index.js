@@ -18,6 +18,13 @@
  * An entry matches a command, or its beginning: "close" skips every
  * close-…, "close-faq" skips close-faq and close-faq-except-s3.
  *
+ * Per screen size, a target may also stay closed: --pg-target-stay-closed:
+ * true, set by the page's CSS on the target. There no command opens it,
+ * and if it is open when the window comes to that size — a phone's menu,
+ * the window widened to a computer's — it closes: really closes, so its
+ * scroll lock lets go and it is closed, not open, when the window narrows
+ * again. Hiding it with display: none would leave both behind.
+ *
  * State lives in ONE attribute, data-pg-target-active="true|false". The old
  * code kept it twice (data-qua-status plus the qua-active class) and every
  * write had to touch both.
@@ -49,6 +56,7 @@ const TARGET = "data-pg-target";
 const ACTIVE = "data-pg-target-active";
 const SCROLL_LOCK = "data-pg-target-scroll-lock";
 const SKIP = "--pg-target-skip";
+const STAY_CLOSED = "--pg-target-stay-closed";
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 /* A target may carry several names: data-pg-target="aside menu". */
 function namesOf(el) {
@@ -62,6 +70,10 @@ function isActive(el) {
 }
 function locksScroll(el) {
     return el.getAttribute(SCROLL_LOCK) === "true";
+}
+/* Whether the page's CSS keeps this target closed at this screen size. */
+function staysClosed(el) {
+    return getComputedStyle(el).getPropertyValue(STAY_CLOSED).trim() === "true";
 }
 function isAction(value) {
     return value === "open" || value === "close" || value === "toggle";
@@ -179,13 +191,23 @@ export function initTargetFunctions() {
         for (const el of targetsNamed(name)) {
             if (except.length && namesOf(el).some((n) => except.includes(n)))
                 continue;
-            if (action === "open")
-                setActive(el, true);
-            else if (action === "close")
-                setActive(el, false);
-            else
-                setActive(el, !isActive(el));
+            const open = action === "open" || (action === "toggle" && !isActive(el));
+            if (open && staysClosed(el))
+                continue;
+            setActive(el, open);
         }
+    };
+    /* Close what this screen size keeps closed. */
+    const closeStayClosed = () => {
+        let changed = false;
+        document.querySelectorAll(`[${TARGET}][${ACTIVE}="true"]`).forEach((el) => {
+            if (!staysClosed(el))
+                return;
+            setActive(el, false);
+            changed = true;
+        });
+        if (changed)
+            syncAria();
     };
     const run = (command) => {
         const c = parse(command);
@@ -209,6 +231,7 @@ export function initTargetFunctions() {
         // What this screen size leaves out, read once per press — so a
         // media query that changes it takes effect on the next one.
         const skip = skippedBy(trigger);
+        closeStayClosed();
         currentTrigger = trigger;
         commandsOf(trigger)
             .filter((command) => !skip.some((entry) => skips(entry, command)))
@@ -259,7 +282,7 @@ export function initTargetFunctions() {
             });
             if (trigger)
                 fire(trigger);
-            else
+            else if (!staysClosed(target))
                 setActive(target, true);
         }
         syncAria();
@@ -278,15 +301,31 @@ export function initTargetFunctions() {
         apply("close", name);
         syncAria();
     };
+    // The window resized: a media query may now keep closed something
+    // that is open.
+    let sizing = 0;
+    const onResize = () => {
+        if (live !== self || sizing)
+            return;
+        sizing = requestAnimationFrame(() => {
+            sizing = 0;
+            closeStayClosed();
+        });
+    };
     document.addEventListener("click", onClick);
     document.addEventListener("keydown", onKeydown);
     addEventListener("hashchange", openFromHash);
+    addEventListener("resize", onResize);
+    closeStayClosed();
     syncAria();
     openFromHash();
     return () => {
         document.removeEventListener("click", onClick);
         document.removeEventListener("keydown", onKeydown);
         removeEventListener("hashchange", openFromHash);
+        removeEventListener("resize", onResize);
+        if (sizing)
+            cancelAnimationFrame(sizing);
         if (live === self)
             live = null;
     };

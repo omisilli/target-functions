@@ -1,5 +1,6 @@
 /*
- * targetFunctions — the CSS half: the scroll lock.
+ * targetFunctions — the CSS half: the scroll lock, and --pg-target-stay-closed
+ * kept to the target it is set on.
  *
  * targetFunctions only writes data-pg-target-active; how an open target
  * looks is the page's business. What it does do here: while a target
@@ -14,4 +15,14 @@
  */
 html:has([data-pg-target-scroll-lock="true"][data-pg-target-active="true"]) {
     overflow: clip;
+}
+
+/*
+ * --pg-target-stay-closed is the target's own: not handed down. A menu kept
+ * closed at a size does not keep closed the tabs or the answers inside it —
+ * they keep their state for when it opens again.
+ */
+@property --pg-target-stay-closed {
+    syntax: "*";
+    inherits: false;
 }

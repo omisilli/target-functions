@@ -28,17 +28,17 @@ by double-clicking:
 ```html
 <link
     rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.2.1/index.css"
+    href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/index.css"
 />
 
 <script type="module">
-    import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.2.1/dist/index.js";
+    import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.0/dist/index.js";
 
     initTargetFunctions();
 </script>
 ```
 
-Pin the version (`@3.2.1`) on a live site. A pinned URL never changes;
+Pin the version (`@3.3.0`) on a live site. A pinned URL never changes;
 `@3` follows the newest 3.x release.
 
 ## Files
@@ -155,6 +155,33 @@ With Tailwind, on the button or a container: `max-lg:[--pg-target-skip:close-faq
 It is read at each click, so a resized window takes its new value at the
 next one. A CSS variable, as in the other PlusGuard packages, so the
 package never has to know a theme's breakpoints.
+
+### Staying closed
+
+A target may have no place at a size: a phone's menu on a computer. Say so
+on the target, with `--pg-target-stay-closed: true`:
+
+```css
+@media (width >= 64rem) {
+    .menu,
+    .menu-backdrop {
+        --pg-target-stay-closed: true;
+    }
+}
+```
+
+- **No command opens it** there — `open-menu` and `toggle-menu` pass it by.
+- **Open as the window comes to that size, it closes** — really closes, as
+  `close-menu` would: its scroll lock lets go, and narrowing the window
+  back does not bring it back. Hiding it with `display: none` would leave
+  it open — the page locked, with nothing on screen to free it.
+- **Give it to everything that opens with it**, a backdrop too: each
+  target is kept closed by its own value.
+- **Only the target itself.** The value is not handed down (`index.css`
+  registers it so): tabs or an accordion inside a menu that stays closed
+  keep their own state for when it opens again.
+
+Read as the window changes and at each click.
 
 ## Accordion
 
