@@ -69,6 +69,7 @@ html[data-demo-bar] [data-pg-loading-progress] {
     margin: 0;
     padding: 0;
     border: 0;
+    color: inherit;
     background: transparent;
     appearance: none;
     cursor: pointer;
