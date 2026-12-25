@@ -159,8 +159,9 @@ export function Answers() {
  * flips its own — "close-faq-except-s1 toggle-s1". On a phone, any number
  * stay open: the CSS leaves the close out there.
  *
- *   @media (width < 48rem) {
- *       .single { --pg-target-skip: close-faq; }
+ *   .single { --pg-target-skip: close-faq; }
+ *   @media (width >= 48rem) {
+ *       .single { --pg-target-skip: none; }
  *   }
  *
  * The opening is CSS, nothing measured: the body is a one-row grid that
@@ -279,12 +280,11 @@ export function Accordion({ questions = QUESTIONS }: { questions?: Question[] })
  * aria-controls: an id is the page's once.
  *
  *   .cols { display: grid; gap: 0.5rem 1rem; align-items: start; }
+ *   .cols .right { display: none; }
  *   @media (width >= 48rem) {
  *       .cols { grid-template-columns: 1fr 1fr; }
  *       .cols .left > .even { display: none; }
- *   }
- *   @media (width < 48rem) {
- *       .cols .right { display: none; }
+ *       .cols .right { display: grid; }
  *   }
  */
 export const PAIRS: Question[] = [
@@ -423,17 +423,16 @@ export function Tabs({ tabs = TABS }: { tabs?: Tab[] }) {
 
 /*
  * 7 · A site's footer: five open columns on a computer, an accordion below
- * 62rem — one at a time. The CSS:
+ * 64rem — one at a time. The CSS:
  *
- *   .sf-body { display: grid; grid-template-rows: 1fr; }
+ *   .sf-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s ease; }
  *   .sf-body > div { overflow: hidden; }
- *   .sf-head svg { display: none; transition: rotate 0.5s ease; }
+ *   .sf-body[data-pg-target-active="true"] { grid-template-rows: 1fr; }
  *   .sf-head[aria-expanded="true"] svg { rotate: 90deg; }
- *   @media (width >= 62rem) { .sf-head { pointer-events: none; } }   titles, not buttons
- *   @media (width < 62rem) {
- *       .sf-head svg { display: block; }
- *       .sf-body { grid-template-rows: 0fr; transition: grid-template-rows 0.5s ease; }
- *       .sf-body[data-pg-target-active="true"] { grid-template-rows: 1fr; }
+ *   @media (width >= 64rem) {
+ *       .sf-head { pointer-events: none; }   titles, not buttons
+ *       .sf-head svg { display: none; }
+ *       .sf-body { grid-template-rows: 1fr; transition: none; }
  *   }
  */
 export type FootColumn = { id: string; title: string; links: string[] };
@@ -568,7 +567,7 @@ export default function Example() {
 
                 <h2>A footer — open on a computer, an accordion on a phone</h2>
                 <p className="lead small">
-                    At the bottom of this page. Below 62rem the columns stack into an accordion, one at a time —{" "}
+                    At the bottom of this page. Below 64rem the columns stack into an accordion, one at a time —{" "}
                     <code>close-foot-except-f1 toggle-f1</code>.
                 </p>
 

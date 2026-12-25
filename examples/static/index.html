@@ -99,17 +99,24 @@
 
             /* Top bar */
             .bar {
+                /* 0 from 376px up; on a narrower phone the bar's eight spaces — edges,
+                   gaps, the buttons' sides — share what is missing. */
+                --tight: min(0px, (100vw - 23.5rem) / 8);
                 position: sticky;
                 top: 0;
                 z-index: 10;
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                gap: 1rem;
-                padding: 0.75rem 1.25rem;
+                gap: calc(1rem + var(--tight));
+                padding: 0.75rem calc(1.25rem + var(--tight));
                 background: color-mix(in srgb, var(--bg) 85%, transparent);
                 backdrop-filter: blur(10px);
                 border-bottom: 1px solid var(--line);
+            }
+            .bar .btn {
+                padding-inline: calc(1rem + var(--tight));
+                white-space: nowrap;
             }
             .brand {
                 font-weight: 700;
@@ -162,7 +169,7 @@
                 color: var(--muted);
             }
             .filler {
-                height: 60vh;
+                height: 60svh;
                 margin-top: 3rem;
                 border: 1px dashed var(--line);
                 border-radius: 0.9rem;
@@ -239,19 +246,26 @@
             .acc-body[data-pg-target-active="true"] {
                 grid-template-rows: 1fr;
             }
-            /* Phones: any number open — "close-faq" does not run there. */
-            @media (width < 48rem) {
+            /* On a phone any number stay open: "close-faq" does not run there. From
+               48rem on, nothing is left out. */
+            .single {
+                --pg-target-skip: close-faq;
+            }
+            @media (width >= 48rem) {
                 .single {
-                    --pg-target-skip: close-faq;
+                    --pg-target-skip: none;
                 }
             }
 
-            /* Two columns on a computer, one on a phone: the left column
+            /* One column on a phone, two on a computer: the left column
                holds every question, the right one the even ones again. */
             .cols {
                 display: grid;
                 gap: 0.5rem 1rem;
                 align-items: start;
+            }
+            .cols .right {
+                display: none;
             }
             @media (width >= 48rem) {
                 .cols {
@@ -260,36 +274,33 @@
                 .cols .left > .even {
                     display: none;
                 }
-            }
-            @media (width < 48rem) {
                 .cols .right {
-                    display: none;
+                    display: grid;
                 }
             }
 
-            /* The page's footer — open columns on a computer, an accordion
-               below 62rem (992px), one at a time at every width. */
-            /* In the page's colours: light in light, dark in dark. */
+            /* The page's footer — an accordion on a phone, one at a time; from 64rem on,
+               open columns. In the page's colours: light in light, dark in dark. */
             .site-foot {
                 background: var(--surface);
                 color: var(--fg);
                 border-top: 1px solid var(--line);
-                padding: 45px 28px;
+                padding: 15px;
             }
             .sf-cols {
                 max-width: 1863px;
                 margin: 0 auto;
-                display: grid;
-                grid-template-columns: repeat(5, auto);
-                justify-content: space-between;
-                gap: 0 20px;
+            }
+            /* A thin line between the titles. */
+            .sf-cols > div + div {
+                border-top: 1px solid var(--line);
             }
             .sf-head {
                 width: 100%;
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
-                padding: 0;
+                padding: 20px 0 16px;
                 border: 0;
                 background: none;
                 color: inherit;
@@ -298,7 +309,6 @@
                 text-align: left;
             }
             .sf-head svg {
-                display: none;
                 width: 16px;
                 height: 16px;
                 transition: rotate 0.5s ease;
@@ -306,10 +316,14 @@
             .sf-head[aria-expanded="true"] svg {
                 rotate: 90deg;
             }
+            /* The list opens and closes over 0.5s. */
             .sf-body {
                 display: grid;
+                grid-template-rows: 0fr;
+                transition: grid-template-rows 0.5s ease;
+            }
+            .sf-body[data-pg-target-active="true"] {
                 grid-template-rows: 1fr;
-                margin-top: 15px;
             }
             .sf-body > div {
                 overflow: hidden;
@@ -332,44 +346,37 @@
                     text-decoration: underline;
                 }
             }
-            /* A computer: titles, not buttons — every column open. */
-            @media (width >= 62rem) {
-                .sf-head {
-                    pointer-events: none;
-                }
-            }
-            /* Below 62rem: an accordion, opening and closing over 0.5s. */
-            @media (width < 62rem) {
-                .site-foot {
-                    padding: 15px;
-                }
-                .sf-cols {
-                    display: flex;
-                    flex-direction: column;
-                }
-                /* A thin line between the titles, in the page's colours. */
-                .sf-cols > div + div {
-                    border-top: 1px solid var(--line);
-                }
-                .sf-head {
-                    padding: 20px 0 16px;
-                }
-                .sf-head svg {
-                    display: block;
-                }
-                .sf-body {
-                    grid-template-rows: 0fr;
-                    margin-top: 0;
-                    transition: grid-template-rows 0.5s ease;
-                }
-                .sf-body[data-pg-target-active="true"] {
-                    grid-template-rows: 1fr;
-                }
+            @media (width >= 40rem) {
                 .sf-body li {
                     text-align: center;
                 }
             }
-            @media (width < 36rem) {
+            /* A computer: titles, not buttons — every column open, whatever its state. */
+            @media (width >= 64rem) {
+                .site-foot {
+                    padding: 45px 28px;
+                }
+                .sf-cols {
+                    display: grid;
+                    grid-template-columns: repeat(5, auto);
+                    justify-content: space-between;
+                    gap: 0 20px;
+                }
+                .sf-cols > div + div {
+                    border-top: 0;
+                }
+                .sf-head {
+                    padding: 0;
+                    pointer-events: none;
+                }
+                .sf-head svg {
+                    display: none;
+                }
+                .sf-body {
+                    grid-template-rows: 1fr;
+                    margin-top: 15px;
+                    transition: none;
+                }
                 .sf-body li {
                     text-align: left;
                 }
@@ -834,7 +841,7 @@
             <h2>A footer — open on a computer, an accordion on a phone</h2>
             <p class="lead small">
                 At the bottom of this page. On a computer, five open columns, and their titles are no buttons: CSS
-                shows every list whatever its state. Below 62rem they stack into an accordion, one at a time —
+                shows every list whatever its state. Below 64rem they stack into an accordion, one at a time —
                 <code>close-foot-except-f1 toggle-f1</code> — opening over half a second, the arrow turning with
                 it. Narrow the window and scroll down.
             </p>
@@ -882,7 +889,7 @@
         </main>
 
         <!-- The page's footer: five columns on a computer, an accordion below
-             62rem. Each title: close every column but its own, then flip its
+             64rem. Each title: close every column but its own, then flip its
              own. -->
         <footer class="site-foot">
             <div class="sf-cols" data-pg-anchor-stay>

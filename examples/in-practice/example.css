@@ -1,0 +1,650 @@
+/*
+ * The page's look, the same in the static and the React example: that of
+ * examples/static, less what the other packages now do — sidebar moves the
+ * drawer and the search, image draws the arrows' box.
+ */
+
+:root {
+    --bg: #f6f6f4;
+    --surface: #ffffff;
+    --fg: #18181b;
+    --muted: #6b6b72;
+    --line: #e4e4e0;
+    --accent: #2f5bea;
+    --on-accent: #ffffff;
+    --code-bg: #f0f0ec;
+    --shadow: 0 12px 40px rgb(0 0 0 / 0.12);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    color-scheme: light;
+
+    /* An #id in the address lands below the sticky top bar. */
+    scroll-padding-top: 5rem;
+    /* Demo only (demo.css): the box at the top left starts below it too. */
+    --demo-wait-top: 5.35rem;
+}
+/* Dark: as the switch says — or the system, its default. */
+:root[data-scheme="dark"] {
+    --bg: #111113;
+    --surface: #1b1b1f;
+    --fg: #ededef;
+    --muted: #9a9aa3;
+    --line: #2c2c31;
+    --accent: #7c9cff;
+    --on-accent: #0d0d10;
+    --code-bg: #26262b;
+    --shadow: 0 12px 40px rgb(0 0 0 / 0.5);
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+body {
+    font:
+        16px/1.6 system-ui,
+        -apple-system,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+}
+code {
+    font:
+        0.85em/1.4 ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+    background: var(--code-bg);
+    padding: 0.15em 0.4em;
+    border-radius: 0.35em;
+}
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--surface);
+    transition:
+        border-color 0.15s,
+        background 0.15s;
+}
+@media (hover: hover) {
+    .btn:hover {
+        border-color: var(--muted);
+    }
+}
+/* The top bar's buttons fill while their drawer is open. Only
+   theirs: "Open all" opens several things, and is "expanded"
+   whenever any of them is open — no look of its own for that. */
+.bar .btn[aria-expanded="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+
+/* The skeleton every site of ours stands on: the page above, the footer
+   below, at the screen's bottom however short the page is. */
+.pg-body {
+    width: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+.pg-bodyUp {
+    width: 100%;
+    flex: 1;
+    position: relative;
+}
+.pg-bodyDown {
+    width: 100%;
+    overflow: hidden;
+}
+
+/* Top bar. Fixed, not sticky: it is in .pg-bodyUp, and stays over the footer
+   too. */
+.bar {
+    /* 0 from 376px up; on a narrower phone the bar's eight spaces — edges,
+       gaps, the buttons' sides — share what is missing. */
+    --tight: min(0px, (100vw - 23.5rem) / 8);
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(1rem + var(--tight));
+    padding: 0.75rem calc(1.25rem + var(--tight));
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+}
+.bar .btn {
+    padding-inline: calc(1rem + var(--tight));
+    white-space: nowrap;
+}
+.brand {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+/* Waiting: skeleton's grey, in the size of what comes. A row of the
+   commands: the command's line, what it does, the button. */
+.wait > div:first-child {
+    --pg-skeleton-lines: var(--lines);
+}
+/* The row keeps the room of its longest text, before and after: nothing on
+   the page moves when the list comes. On a phone the texts wrap, so two
+   lines each. */
+.fetched {
+    --lines: 2;
+    /* 0 from 360px up; on a narrower phone the row's edges give their room to
+       the text, so it still takes two lines. */
+    --tight: min(0px, 30vw - 6.75rem);
+}
+.demo.fetched li {
+    flex-wrap: nowrap;
+    padding-inline: calc(1.25rem + var(--tight));
+}
+.fetched li > div:first-child {
+    flex: 1;
+    min-width: 0;
+    min-height: calc(var(--lines) * (1.6rem + 1.44rem));
+    align-content: center;
+}
+.fetched .btn {
+    flex: none;
+    padding-inline: calc(1rem + var(--tight) / 2);
+}
+@media (width >= 40rem) {
+    .fetched {
+        --lines: 1;
+    }
+}
+.wait-run {
+    max-width: 9rem;
+}
+.wait-text {
+    max-width: 18rem;
+}
+.demo .wait-btn {
+    flex: none;
+    width: calc(3.9rem + var(--tight));
+    height: 2.8rem;
+}
+.tab-panel [data-pg-skeleton] {
+    --pg-skeleton-lines: 2;
+}
+
+/* Page */
+main {
+    max-width: 46rem;
+    margin: 0 auto;
+    /* The bar's height first. */
+    padding: calc(4.35rem + 3rem) 1.25rem 6rem;
+}
+h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+h2 {
+    font-size: 1.1rem;
+    margin: 3rem 0 1rem;
+}
+.lead {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 1.1rem;
+}
+.demo {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0;
+}
+.demo li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    list-style: none;
+}
+.demo p {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+.tips li {
+    margin: 0.4rem 0 0 1.25rem;
+    color: var(--muted);
+}
+.filler {
+    height: 60svh;
+    margin-top: 3rem;
+    border: 1px dashed var(--line);
+    border-radius: 0.9rem;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+}
+
+/* Accordion: answers named faq1 / faq2, and both "answers" */
+.faq {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+.faq-q {
+    width: 100%;
+    justify-content: space-between;
+}
+.faq-q[aria-expanded="true"] {
+    background: var(--surface);
+    color: inherit;
+    border-color: var(--accent);
+}
+.faq-a {
+    width: 100%;
+    padding: 0 1.25rem;
+    color: var(--muted);
+}
+.faq-a[data-pg-target-active="false"] {
+    display: none;
+}
+.small {
+    font-size: 1rem;
+    margin-bottom: 1rem;
+}
+
+/* Accordions: the body is a one-row grid that grows from 0fr to
+   1fr — no measuring; the inner div is what the browser sizes. */
+.acc {
+    display: grid;
+    gap: 0.5rem;
+}
+.acc-head {
+    width: 100%;
+    justify-content: space-between;
+    text-align: left;
+}
+.acc-head::after {
+    content: "+";
+    color: var(--muted);
+}
+/* Open: the same surface and text — only the edge shows it. Not
+   the filled look of the menu's buttons. */
+.acc-head[aria-expanded="true"] {
+    background: var(--surface);
+    color: inherit;
+    border-color: var(--accent);
+}
+.acc-head[aria-expanded="true"]::after {
+    content: "–";
+}
+.acc-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.5s ease;
+}
+.acc-body > div {
+    overflow: hidden;
+}
+.acc-body p {
+    padding: 0.5rem 1.25rem 1rem;
+    color: var(--muted);
+}
+.acc-body[data-pg-target-active="true"] {
+    grid-template-rows: 1fr;
+}
+/* On a phone any number stay open: "close-faq" does not run there. From
+   48rem on, nothing is left out. */
+.single {
+    --pg-target-skip: close-faq;
+}
+@media (width >= 48rem) {
+    .single {
+        --pg-target-skip: none;
+    }
+}
+
+/* One column on a phone, two on a computer: the left column
+   holds every question, the right one the even ones again. */
+.cols {
+    display: grid;
+    gap: 0.5rem 1rem;
+    align-items: start;
+}
+.cols .right {
+    display: none;
+}
+@media (width >= 48rem) {
+    .cols {
+        grid-template-columns: 1fr 1fr;
+    }
+    .cols .left > .even {
+        display: none;
+    }
+    .cols .right {
+        display: grid;
+    }
+}
+
+/* The page's footer — an accordion on a phone, one at a time; from 64rem on,
+   open columns. In the page's colours: light in light, dark in dark. */
+.site-foot {
+    background: var(--surface);
+    color: var(--fg);
+    border-top: 1px solid var(--line);
+    padding: 15px;
+}
+.sf-cols {
+    max-width: 1863px;
+    margin: 0 auto;
+}
+/* A thin line between the titles. */
+.sf-cols > div + div {
+    border-top: 1px solid var(--line);
+}
+.sf-head {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0 16px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-weight: 500;
+    font-size: 16px;
+    text-align: left;
+}
+.sf-head .pg-imageGroup {
+    transition: rotate 0.5s ease;
+}
+.sf-head svg {
+    width: 16px;
+    height: 16px;
+}
+.sf-head[aria-expanded="true"] .pg-imageGroup {
+    rotate: 90deg;
+}
+/* The list opens and closes over 0.5s. */
+.sf-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.5s ease;
+}
+.sf-body[data-pg-target-active="true"] {
+    grid-template-rows: 1fr;
+}
+.sf-body > div {
+    overflow: hidden;
+}
+.sf-body ul {
+    list-style: none;
+    padding: 0;
+}
+.sf-body li {
+    margin: 13px 0;
+}
+.sf-body a {
+    font-size: 14px;
+    color: var(--muted);
+    text-decoration: none;
+}
+@media (hover: hover) {
+    .sf-body a:hover {
+        color: var(--fg);
+        text-decoration: underline;
+    }
+}
+@media (width >= 40rem) {
+    .sf-body li {
+        text-align: center;
+    }
+}
+/* A computer: titles, not buttons — every column open, whatever its state. */
+@media (width >= 64rem) {
+    .site-foot {
+        padding: 45px 28px;
+    }
+    .sf-cols {
+        display: grid;
+        grid-template-columns: repeat(5, auto);
+        justify-content: space-between;
+        gap: 0 20px;
+    }
+    .sf-cols > div + div {
+        border-top: 0;
+    }
+    .sf-head {
+        padding: 0;
+        pointer-events: none;
+    }
+    .sf-head .pg-imageGroup {
+        display: none;
+    }
+    .sf-body {
+        grid-template-rows: 1fr;
+        margin-top: 15px;
+        transition: none;
+    }
+    .sf-body li {
+        text-align: left;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sf-body,
+    .sf-head .pg-imageGroup {
+        transition: none;
+    }
+}
+
+/* Except, beyond accordions: three chips that light when open. */
+.chips {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+.chip {
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    transition: 0.2s;
+}
+.chip[data-pg-target-active="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .acc-body {
+        transition: none;
+    }
+}
+
+/* Menu: drawer + backdrop, both named "menu". sidebar brings them in and
+   out; here is only their side, their size and their look. */
+.drawer,
+.backdrop,
+.search {
+    /* On a computer too: a sidebar stays closed there unless told. */
+    --pg-target-stay-closed: false;
+}
+.drawer {
+    --pg-sidebar-from: left;
+    --pg-sidebar-width: min(20rem, 85vw);
+    --pg-sidebar-duration: 0.4s;
+    --pg-sidebar-easing: var(--ease);
+    color: var(--fg);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+.backdrop {
+    --pg-sidebar-shade: rgb(0 0 0 / 0.45);
+}
+.drawer header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem;
+}
+.drawer nav {
+    padding: 0.25rem 1.25rem 1.25rem;
+}
+.drawer nav a {
+    display: block;
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.5rem;
+    color: inherit;
+    text-decoration: none;
+}
+@media (hover: hover) {
+    .drawer nav a:hover {
+        background: var(--code-bg);
+    }
+}
+
+/* Tabs: one panel at a time. The open tab is the one whose link is
+   aria-expanded — targetFunctions keeps that. anchor writes its #id in the
+   address, and scrolls only up, to a tab the reader has read past. */
+.tabs {
+    --pg-anchor-when: passed;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    background: var(--surface);
+    overflow: hidden;
+}
+.tab-list {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--line);
+}
+.tab {
+    flex: none;
+    padding: 0.75rem 1.1rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--muted);
+    text-decoration: none;
+}
+.tab[aria-expanded="true"] {
+    color: var(--fg);
+    border-bottom-color: var(--accent);
+}
+.tab-panel {
+    padding: 1.25rem;
+}
+.tab-panel[data-pg-target-active="false"] {
+    display: none;
+}
+.tab-panel p + p {
+    margin-top: 0.75rem;
+}
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+/* A switch, run by targetFunctions itself: its box is a target,
+   the buttons open and close it, and the page reads its state. */
+.switch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+.switch[data-pg-target-active="true"] .on,
+.switch[data-pg-target-active="false"] .off {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--bg);
+}
+/* Switched off: the question pressed rides up with the page. */
+body:has(.switch[data-pg-target="staymode"][data-pg-target-active="false"]) .acc.single {
+    --pg-anchor-stay: none;
+}
+
+/* Search: drops from the top — sidebar's too. */
+.search {
+    --pg-sidebar-from: top;
+    --pg-sidebar-duration: 0.35s;
+    --pg-sidebar-easing: var(--ease);
+    color: var(--fg);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+.search [data-pg-sidebar-main] {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+}
+.search input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    color: inherit;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--bg);
+}
+.search input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+/* The colour-scheme switch. */
+.switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+.scheme {
+    display: inline-flex;
+    width: fit-content;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+.scheme button {
+    padding: 0.35rem 0.8rem;
+    margin: 0;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: var(--muted);
+    background: none;
+    cursor: pointer;
+}
+.scheme button[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--fg);
+}

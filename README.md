@@ -135,22 +135,28 @@ the page's CSS says which of them do **not** run at a given size, in
 
 ```css
 /* Phones: the questions open freely — "close-faq" does not run. */
-@media (width < 64rem) {
+.faq {
+    --pg-target-skip: close-faq;
+}
+/* From 64rem on: one at a time — nothing is left out. */
+@media (width >= 64rem) {
     .faq {
-        --pg-target-skip: close-faq;
+        --pg-target-skip: none;
     }
 }
 ```
 
-With Tailwind, on the button or a container: `max-lg:[--pg-target-skip:close-faq]`.
+With Tailwind, on the button or a container:
+`[--pg-target-skip:close-faq] lg:[--pg-target-skip:none]`.
 
-- **Not set** — every command runs, at every size.
+- **Not set, or `none`** — every command runs.
 - **An entry matches a command, or its beginning, by whole words**:
   `close` skips every `close-…`; `close-faq` skips `close-faq` and
   `close-faq-except-s3`; neither touches `toggle-faq` or `if-closed-…`.
   For a conditional, name it: `if-opened-menu`.
 - **Several**, space separated: `--pg-target-skip: close-faq open-menu`.
-- **Only on phones** instead: put it in the computer's media query.
+- **The other way round** — left out on a computer only: set it in the
+  computer's media query, and nothing outside it.
 
 It is read at each click, so a resized window takes its new value at the
 next one. A CSS variable, as in the other PlusGuard packages, so the
@@ -200,9 +206,9 @@ the others — except its own.
 </div>
 ```
 
-**One at a time on a computer, any number on a phone:** add
-`--pg-target-skip: close-faq` to the phone's media query (see [Screen
-sizes](#screen-sizes)). Any number everywhere: leave out the
+**One at a time on a computer, any number on a phone:** set
+`--pg-target-skip: close-faq`, and `none` in the computer's media query
+(see [Screen sizes](#screen-sizes)). Any number everywhere: leave out the
 `close-faq-except-…`.
 
 **The question pressed stays put — with the anchor package.** One at a
@@ -372,6 +378,38 @@ on a phone), two columns on a computer and one on a phone, a footer open on
 a computer and an accordion on a phone — the page's own, at its bottom:
 five columns, one open at a time, an arrow turning as one opens —
 `except` on chips, and tabs that `#procedures` in the address opens.
+
+## In practice, with our other packages
+
+The same page once more, the way we would build it on a site — start from
+this one: [`examples/in-practice/static`](examples/in-practice/static/index.html),
+[`examples/in-practice/react`](examples/in-practice/react/Example.tsx), and
+the look they share, [`example.css`](examples/in-practice/example.css).
+
+| Package            | What it does there                                                                 |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| `sidebar`          | Moves the menu and the search in and out: a side, a size, the floors               |
+| `anchor`           | The address follows the tab pressed; a question pressed stays in place             |
+| `skeleton`         | Grey rows where the commands, and a tab's text, are still on their way             |
+| `loading-progress` | The line along the top, until nothing on the page is `aria-busy`                   |
+| `image`            | The box every picture and icon sits in                                             |
+| `scrollbar`, Lenis | The page's scroll and its bar; both step aside while the menu or the search is open |
+
+Lenis with our own bar is what we recommend, and what the page opens with;
+two switches at its top show it without either. It stands on the skeleton
+every site of ours has — the page in `.pg-bodyUp`, the footer in
+`.pg-bodyDown`, both in `.pg-body`.
+
+The box at the top left is the example's, not the page's: how long the
+made-up server takes, from 0 to 5 seconds, so you can watch the line and the
+grey rows at work. On a site, leave out its files — `demo.css`,
+`static/demo.js` and `react/DemoWait.tsx`.
+
+Two things to take from it. Buttons that arrive later — the fetched list —
+need no wiring: targetFunctions listens on the page. And a panel fetched
+only when it first opens is one `MutationObserver` on its
+`data-pg-target-active`: a press, a link and an address with its `#id` all
+end there.
 
 ## Limits
 

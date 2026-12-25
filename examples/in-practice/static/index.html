@@ -1,0 +1,677 @@
+<!doctype html>
+<!-- target-functions, in practice: the same page as examples/static, the way
+     we would build it on a site — with our other packages doing their part.
+
+       sidebar            the menu and the search: the panels themselves
+       anchor             the tabs' address, the question that stays put
+       skeleton           what stands in for content still on its way
+       loading-progress   the line along the top until all of it is there
+       image              the box every picture and icon sits in
+       scrollbar, Lenis   Plus Scroll: the page's scroll and its bar — what we
+                          recommend; the page works the same without them
+
+     On the skeleton every site of ours has: .pg-body > .pg-bodyUp +
+     .pg-bodyDown. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>targetFunctions — in practice</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/skeleton@2.0.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/image@2.1.1/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/index.css" />
+        <link rel="stylesheet" href="../example.css" />
+        <!-- Demo only, with demo.js below. -->
+        <link rel="stylesheet" href="../demo.css" />
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <!-- Demo only: the box at the top left — how long the made-up server
+             takes. On a site, leave out demo.js and demo.css. -->
+        <script src="demo.js"></script>
+
+        <!-- Written "loading": it runs from the first paint, and fills once the
+             page has loaded and nothing on it is aria-busy any more. -->
+        <div data-pg-loading-progress data-pg-loading-progress-state="loading"></div>
+
+        <!-- Our own bar along the edge. -->
+        <div data-pg-scrollbar>
+            <div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div>
+        </div>
+
+        <!-- .pg-body, the skeleton: the page in .pg-bodyUp, the footer in
+             .pg-bodyDown. What is fixed over the page stands outside it. -->
+        <div class="pg-body">
+            <div class="pg-bodyUp">
+                <header class="bar">
+                    <button class="btn" data-pg-target-functions="toggle-menu" aria-controls="menu">☰ Menu</button>
+                    <span class="brand">targetFunctions</span>
+                    <button class="btn" data-pg-target-functions="toggle-search" aria-controls="search">Search</button>
+                </header>
+
+                <main>
+                    <h1>Open, close and toggle by name.</h1>
+                    <p class="lead">
+                        Every button on this page is plain HTML. The behaviour lives in one attribute:
+                        <code>data-pg-target-functions</code>.
+                    </p>
+                    <p class="lead small">
+                        The same page as the example, with our other packages at work: sidebar, anchor, skeleton,
+                        loading-progress, image and scrollbar.
+                    </p>
+
+                    <div class="switches">
+                        <div class="scheme" role="group" aria-label="Colour scheme">
+                            <button type="button" data-scheme-choice="system">System</button>
+                            <button type="button" data-scheme-choice="light">Light</button>
+                            <button type="button" data-scheme-choice="dark">Dark</button>
+                        </div>
+                        <div class="scheme" role="group" aria-label="Smooth scroll">
+                            <button type="button" data-lenis-choice="on" aria-pressed="true">Lenis</button>
+                            <button type="button" data-lenis-choice="off" aria-pressed="false">Without</button>
+                        </div>
+                        <div class="scheme" role="group" aria-label="Scrollbar">
+                            <button type="button" data-bar-choice="on" aria-pressed="true">Our scrollbar</button>
+                            <button type="button" data-bar-choice="off" aria-pressed="false">Browser's</button>
+                        </div>
+                    </div>
+                    <h2>Try the commands</h2>
+                    <!-- This list comes after the page. Until then, skeleton's grey rows;
+                         aria-busy tells screen readers, and holds the line at the top.
+                         Its buttons work the moment they are here: targetFunctions
+                         listens on the page, not on each button. -->
+                    <ul class="demo fetched" id="commands" aria-busy="true" aria-label="Commands">
+                        <li class="wait">
+                            <div>
+                                <div class="wait-run" data-pg-skeleton="text"></div>
+                                <p class="wait-text" data-pg-skeleton="text"></p>
+                            </div>
+                            <div class="wait-btn" data-pg-skeleton></div>
+                        </li>
+                        <li class="wait">
+                            <div>
+                                <div class="wait-run" data-pg-skeleton="text"></div>
+                                <p class="wait-text" data-pg-skeleton="text"></p>
+                            </div>
+                            <div class="wait-btn" data-pg-skeleton></div>
+                        </li>
+                        <li class="wait">
+                            <div>
+                                <div class="wait-run" data-pg-skeleton="text"></div>
+                                <p class="wait-text" data-pg-skeleton="text"></p>
+                            </div>
+                            <div class="wait-btn" data-pg-skeleton></div>
+                        </li>
+                        <li class="wait">
+                            <div>
+                                <div class="wait-run" data-pg-skeleton="text"></div>
+                                <p class="wait-text" data-pg-skeleton="text"></p>
+                            </div>
+                            <div class="wait-btn" data-pg-skeleton></div>
+                        </li>
+                        <li class="wait">
+                            <div>
+                                <div class="wait-run" data-pg-skeleton="text"></div>
+                                <p class="wait-text" data-pg-skeleton="text"></p>
+                            </div>
+                            <div class="wait-btn" data-pg-skeleton></div>
+                        </li>
+                    </ul>
+                    <template id="commands-later">
+                        <li>
+                            <div>
+                                <code>toggle-menu</code>
+                                <p>Opens the drawer, or closes it if open.</p>
+                            </div>
+                            <button class="btn" data-pg-target-functions="toggle-menu" aria-controls="menu">Run</button>
+                        </li>
+                        <li>
+                            <div>
+                                <code>toggle-search</code>
+                                <p>Drops the search bar from the top.</p>
+                            </div>
+                            <button class="btn" data-pg-target-functions="toggle-search">Run</button>
+                        </li>
+                        <li>
+                            <div>
+                                <code>open-menu if-opened-search-close-search</code>
+                                <p>Opens the menu and closes search, if search was open.</p>
+                            </div>
+                            <button
+                                class="btn"
+                                data-pg-target-functions="open-menu if-opened-search-close-search"
+                            >
+                                Run
+                            </button>
+                        </li>
+                        <li>
+                            <div>
+                                <code>close-menu open-search</code>
+                                <p>Two commands, left to right.</p>
+                            </div>
+                            <button class="btn" data-pg-target-functions="close-menu open-search">
+                                Run
+                            </button>
+                        </li>
+                        <li>
+                            <div>
+                                <code>if-closed-menu-open-search</code>
+                                <p>Opens search — but only while the menu is closed.</p>
+                            </div>
+                            <button class="btn" data-pg-target-functions="if-closed-menu-open-search">
+                                Run
+                            </button>
+                        </li>
+                    </template>
+
+                    <h2>Several names, no scroll lock</h2>
+                    <p class="lead small">
+                        A target may carry more than one name. These two answers are each their own
+                        <code>faq1</code> / <code>faq2</code>, and both are also <code>answers</code> — so
+                        one command closes them all. They lock nothing: Escape and focus moves are kept for
+                        dialog-like targets, so an accordion behaves like an accordion.
+                    </p>
+                    <div class="faq">
+                        <button
+                            class="btn faq-q"
+                            data-pg-target-functions="toggle-faq1"
+                            aria-controls="faq1"
+                        >
+                            What is a target?
+                        </button>
+                        <div
+                            class="faq-a"
+                            id="faq1"
+                            data-pg-target="faq1 answers"
+                            data-pg-target-active="false"
+                        >
+                            Any element with <code>data-pg-target</code>. Commands open, close and toggle it
+                            by name.
+                        </div>
+                        <button
+                            class="btn faq-q"
+                            data-pg-target-functions="toggle-faq2"
+                            aria-controls="faq2"
+                        >
+                            Can two targets share a name?
+                        </button>
+                        <div
+                            class="faq-a"
+                            id="faq2"
+                            data-pg-target="faq2 answers"
+                            data-pg-target-active="false"
+                        >
+                            Yes — the drawer and its backdrop are both <code>menu</code>. A command reaches
+                            every target with that name.
+                        </div>
+                        <button class="btn" data-pg-target-functions="open-answers">Open all</button>
+                        <button class="btn" data-pg-target-functions="close-answers">Close all</button>
+                    </div>
+
+                    <h2>An accordion — one at a time, any number on a phone</h2>
+                    <p class="lead small">
+                        Each question: <code>close-faq-except-s1 toggle-s1</code> — close every answer but its own, then
+                        flip its own. On a phone, <code>--pg-target-skip: close-faq</code> (in a media query) leaves the
+                        close out, so any number stay open. The opening is CSS: a grid row from <code>0fr</code> to
+                        <code>1fr</code>, nothing measured. Narrow the window to see the phone's way.
+                    </p>
+                    <p class="lead small">
+                        Open the first, scroll down a little, press the second: the first closes above it over half a
+                        second, and without help the question you pressed would ride up with it — off the screen, when
+                        the answer above is long. <code>data-pg-anchor-stay</code> on the accordion (the anchor package)
+                        keeps the question you pressed where it is while the page above it changes.
+                    </p>
+                    <div class="switch" data-pg-target="staymode" data-pg-target-active="true">
+                        The question pressed
+                        <button class="btn on" data-pg-target-functions="open-staymode">stays</button>
+                        <button class="btn off" data-pg-target-functions="close-staymode">rides up</button>
+                    </div>
+                    <div class="acc single" data-pg-anchor-stay>
+                        <div>
+                            <button class="btn acc-head" data-pg-target-functions="close-faq-except-s1 toggle-s1" aria-controls="s1">What is a target?</button>
+                            <div class="acc-body" id="s1" data-pg-target="s1 faq" data-pg-target-active="false">
+                                <div><p>Any element with <code>data-pg-target</code>. Commands open, close and toggle it by name; its state is written in <code>data-pg-target-active</code>, and your CSS decides what open and closed look like — a drawer sliding in, a search dropping from the top, or an answer like this one, growing from nothing to its full height.</p></div>
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn acc-head" data-pg-target-functions="close-faq-except-s2 toggle-s2" aria-controls="s2">Can two targets share a name?</button>
+                            <div class="acc-body" id="s2" data-pg-target="s2 faq" data-pg-target-active="false">
+                                <div><p>Yes — every one of them is reached. The drawer and its backdrop are both <code>menu</code>, so one command opens both; these answers are all <code>faq</code> too, besides their own names, so one command can close them all. A target may carry as many names as it needs, space separated.</p></div>
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn acc-head" data-pg-target-functions="close-faq-except-s3 toggle-s3" aria-controls="s3">What does except do?</button>
+                            <div class="acc-body" id="s3" data-pg-target="s3 faq" data-pg-target-active="false">
+                                <div><p>It leaves names out of a command: <code>close-faq-except-s3</code> closes every answer but this one, and the <code>toggle-s3</code> after it opens or closes this one. Any command may end in it — open, close, toggle, or a conditional — with one name or several.</p></div>
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn acc-head" data-pg-target-functions="close-faq-except-s4 toggle-s4" aria-controls="s4">Why open more than one on a phone?</button>
+                            <div class="acc-body" id="s4" data-pg-target="s4 faq" data-pg-target-active="false">
+                                <div><p>On a narrow screen a closing answer above moves the one you tapped. Here <code>--pg-target-skip: close-faq</code>, in a media query, leaves the close out on a phone, so the answers stay as they are and any number can be open — while on a computer it is still one at a time.</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2>Two columns on a computer, one on a phone</h2>
+                    <p class="lead small">
+                        The left column holds every question; the right one, the even ones again. CSS shows the halves on
+                        a computer and the whole left column on a phone. The copies share their names, so they open and
+                        close together — open one, narrow the window: it is still open. One at a time, in their own
+                        group: <code>close-cols-except-c1 toggle-c1</code>.
+                    </p>
+                    <div class="cols" data-pg-anchor-stay>
+                        <div class="acc left">
+                        <div class="odd">
+                            <button class="btn acc-head" data-pg-target-functions="close-cols-except-c1 toggle-c1" aria-controls="c1">Is it one script?</button>
+                            <div class="acc-body" id="c1" data-pg-target="c1 cols" data-pg-target-active="false">
+                                <div><p>One file, no dependencies, with a small stylesheet for the scroll lock.</p></div>
+                            </div>
+                        </div>
+                        <div class="even">
+                            <button class="btn acc-head" data-pg-target-functions="close-cols-except-c2 toggle-c2" aria-controls="c2">Does it work with React?</button>
+                            <div class="acc-body" id="c2" data-pg-target="c2 cols" data-pg-target-active="false">
+                                <div><p>Yes — call it once in an effect; it returns its own cleanup.</p></div>
+                            </div>
+                        </div>
+                        <div class="odd">
+                            <button class="btn acc-head" data-pg-target-functions="close-cols-except-c3 toggle-c3" aria-controls="c3">Where does the state live?</button>
+                            <div class="acc-body" id="c3" data-pg-target="c3 cols" data-pg-target-active="false">
+                                <div><p>In <code>data-pg-target-active</code>, on the target itself.</p></div>
+                            </div>
+                        </div>
+                        <div class="even">
+                            <button class="btn acc-head" data-pg-target-functions="close-cols-except-c4 toggle-c4" aria-controls="c4">Can a command wait for a condition?</button>
+                            <div class="acc-body" id="c4" data-pg-target="c4 cols" data-pg-target-active="false">
+                                <div><p><code>if-opened-A-close-B</code> runs only while an A is open.</p></div>
+                            </div>
+                        </div>
+                        </div>
+                        <!-- The even ones again — hidden on a phone, so not read out twice. -->
+                        <div class="acc right">
+                        <div>
+                            <button class="btn acc-head" data-pg-target-functions="close-cols-except-c2 toggle-c2">Does it work with React?</button>
+                            <div class="acc-body" data-pg-target="c2 cols" data-pg-target-active="false">
+                                <div><p>Yes — call it once in an effect; it returns its own cleanup.</p></div>
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn acc-head" data-pg-target-functions="close-cols-except-c4 toggle-c4">Can a command wait for a condition?</button>
+                            <div class="acc-body" data-pg-target="c4 cols" data-pg-target-active="false">
+                                <div><p><code>if-opened-A-close-B</code> runs only while an A is open.</p></div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+
+                    <h2>Tabs — and an address that opens one</h2>
+                    <p class="lead small">
+                        Each tab: <code>close-tab-except-t2 open-t2</code> — close every panel but its own, then open its own.
+                        Open, not toggle: a tab pressed twice stays open. The first panel is written open in the markup, so
+                        with no <code>#</code> in the address the first tab shows. With one, the panel of that id opens
+                        instead — <code>…/index.html#procedures</code> — through its own tab's commands, so the others
+                        close as they would on a click; then the page goes to it. A link on the page to
+                        <code>#procedures</code> does the same.
+                    </p>
+                    <div class="tabs" data-pg-anchor-hash="replace">
+                        <div class="tab-list" data-pg-anchor-strip>
+                            <a class="tab" href="#policies" data-pg-anchor data-pg-target-functions="close-tab-except-t1 open-t1" aria-controls="policies">Policies</a>
+                            <a class="tab" href="#procedures" data-pg-anchor data-pg-target-functions="close-tab-except-t2 open-t2" aria-controls="procedures">Procedures</a>
+                            <a class="tab" href="#notices" data-pg-anchor data-pg-target-functions="close-tab-except-t3 open-t3" aria-controls="notices">Notices</a>
+                        </div>
+                        <div class="tab-panel" id="policies" data-pg-target="t1 tab" data-pg-target-active="true">
+                            <p>The first tab — open in the markup, so it is what an address without a <code>#</code> shows.</p>
+                            <p>Its panel's id is <code>policies</code>: <code>#policies</code> in the address opens it again, wherever the reader left off.</p>
+                        </div>
+                        <div class="tab-panel" id="procedures" data-pg-target="t2 tab" data-pg-target-active="false" data-later="procedures-later">
+                            <p data-pg-skeleton="text"></p>
+                        </div>
+                        <div class="tab-panel" id="notices" data-pg-target="t3 tab" data-pg-target-active="false" data-later="notices-later">
+                            <p data-pg-skeleton="text"></p>
+                        </div>
+                    </div>
+                    <template id="procedures-later">
+                            <p>The second tab. Reached by <code>#procedures</code> — try the link below, or open the page with it in a new tab.</p>
+                    </template>
+                    <template id="notices-later">
+                            <p>The third tab, <code>#notices</code>.</p>
+                    </template>
+                    <div class="links">
+                        <a class="btn" href="#procedures">Link to #procedures</a>
+                        <a class="btn" href="#notices">Link to #notices</a>
+                        <a class="btn" href="#notices" target="_blank">This page with #notices, in a new tab</a>
+                    </div>
+                    <p class="lead small">
+                        Here each tab is a link with <code>data-pg-anchor</code> on it (the anchor package), so the address
+                        follows the tab and can be shared. The second and third are fetched the first time they open:
+                        skeleton keeps their place, and the line at the top runs until they are in.
+                    </p>
+
+                    <h2>A footer — open on a computer, an accordion on a phone</h2>
+                    <p class="lead small">
+                        At the bottom of this page. On a computer, five open columns, and their titles are no buttons: CSS
+                        shows every list whatever its state. Below 64rem they stack into an accordion, one at a time —
+                        <code>close-foot-except-f1 toggle-f1</code> — opening over half a second, the arrow turning with
+                        it. Narrow the window and scroll down.
+                    </p>
+
+                    <h2>Except — not only for accordions</h2>
+                    <p class="lead small">
+                        Three chips, each its own name and all of them <code>chip</code>. Any command may leave some out.
+                    </p>
+                    <div class="chips">
+                        <span class="chip" data-pg-target="a chip" data-pg-target-active="false">A</span>
+                        <span class="chip" data-pg-target="b chip" data-pg-target-active="false">B</span>
+                        <span class="chip" data-pg-target="c chip" data-pg-target-active="false">C</span>
+                    </div>
+                    <ul class="demo">
+                        <li>
+                            <div><code>toggle-chip</code><p>Flip all three.</p></div>
+                            <button class="btn" data-pg-target-functions="toggle-chip">Run</button>
+                        </li>
+                        <li>
+                            <div><code>toggle-chip-except-a</code><p>Flip B and C; A is left as it is.</p></div>
+                            <button class="btn" data-pg-target-functions="toggle-chip-except-a">Run</button>
+                        </li>
+                        <li>
+                            <div><code>open-chip-except-b-c</code><p>Open A only.</p></div>
+                            <button class="btn" data-pg-target-functions="open-chip-except-b-c">Run</button>
+                        </li>
+                        <li>
+                            <div><code>close-chip</code><p>Close them all.</p></div>
+                            <button class="btn" data-pg-target-functions="close-chip">Run</button>
+                        </li>
+                    </ul>
+
+                    <h2>Things to notice</h2>
+                    <ul class="tips">
+                        <li><kbd>Esc</kbd> closes whatever was opened last.</li>
+                        <li>Focus moves into the drawer, and back to your button when it closes.</li>
+                        <li>While anything is open, the page behind it does not scroll.</li>
+                        <li>
+                            The two top-bar buttons light up while their target is open
+                            (<code>aria-expanded</code>).
+                        </li>
+                    </ul>
+
+                    <div class="filler">Scroll space — try scrolling with the menu open.</div>
+                </main>
+            </div>
+
+            <div class="pg-bodyDown">
+                <!-- The page's footer: five columns on a computer, an accordion below
+                     64rem. Each title: close every column but its own, then flip its
+                     own. -->
+                <footer class="site-foot">
+                    <div class="sf-cols" data-pg-anchor-stay>
+                        <div>
+                            <h3>
+                                <button class="sf-head" data-pg-target-functions="close-foot-except-f1 toggle-f1" aria-controls="f1">
+                                    Corporate
+                                    <span class="pg-imageGroup"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                                </button>
+                            </h3>
+                            <div class="sf-body" id="f1" data-pg-target="f1 foot" data-pg-target-active="false">
+                                <div>
+                                    <ul>
+                                        <li><a href="#">About us</a></li>
+                                        <li><a href="#">Mission</a></li>
+                                        <li><a href="#">Vision</a></li>
+                                        <li><a href="#">Contact</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3>
+                                <button class="sf-head" data-pg-target-functions="close-foot-except-f2 toggle-f2" aria-controls="f2">
+                                    Products
+                                    <span class="pg-imageGroup"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                                </button>
+                            </h3>
+                            <div class="sf-body" id="f2" data-pg-target="f2 foot" data-pg-target-active="false">
+                                <div>
+                                    <ul>
+                                        <li><a href="#">All products</a></li>
+                                        <li><a href="#">White goods</a></li>
+                                        <li><a href="#">Built-in</a></li>
+                                        <li><a href="#">Kitchenware</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3>
+                                <button class="sf-head" data-pg-target-functions="close-foot-except-f3 toggle-f3" aria-controls="f3">
+                                    Orders
+                                    <span class="pg-imageGroup"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                                </button>
+                            </h3>
+                            <div class="sf-body" id="f3" data-pg-target="f3 foot" data-pg-target-active="false">
+                                <div>
+                                    <ul>
+                                        <li><a href="#">Delivery terms</a></li>
+                                        <li><a href="#">Sales agreement</a></li>
+                                        <li><a href="#">Prepayment</a></li>
+                                        <li><a href="#">Payment options</a></li>
+                                        <li><a href="#">Packing and shipping</a></li>
+                                        <li><a href="#">Returns</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3>
+                                <button class="sf-head" data-pg-target-functions="close-foot-except-f4 toggle-f4" aria-controls="f4">
+                                    FAQ
+                                    <span class="pg-imageGroup"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                                </button>
+                            </h3>
+                            <div class="sf-body" id="f4" data-pg-target="f4 foot" data-pg-target-active="false">
+                                <div>
+                                    <ul>
+                                        <li><a href="#">General</a></li>
+                                        <li><a href="#">Orders</a></li>
+                                        <li><a href="#">Shipping</a></li>
+                                        <li><a href="#">Payment</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3>
+                                <button class="sf-head" data-pg-target-functions="close-foot-except-f5 toggle-f5" aria-controls="f5">
+                                    Contact
+                                    <span class="pg-imageGroup"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                                </button>
+                            </h3>
+                            <div class="sf-body" id="f5" data-pg-target="f5 foot" data-pg-target-active="false">
+                                <div>
+                                    <ul>
+                                        <li><a href="#">Head office</a></li>
+                                        <li><a href="#">Factory</a></li>
+                                        <li><a href="#">Purchasing</a></li>
+                                        <li><a href="#">Human resources</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        </div>
+
+        <!-- The menu: the panel and its backdrop, both named "menu", so one
+             command reaches both. sidebar brings them in from the side; its
+             floors: up stays, main scrolls. scroll-lock keeps the page still —
+             Lenis too — and data-lenis-prevent leaves the panel its own scroll. -->
+        <aside id="menu" class="drawer" data-pg-target="menu" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent role="dialog" aria-label="Menu">
+            <header data-pg-sidebar-up>
+                <span class="brand">Menu</span>
+                <button class="btn" data-pg-target-functions="close-menu">Close</button>
+            </header>
+            <nav data-pg-sidebar-main>
+                <a href="#">Home</a>
+                <a href="#">Collections</a>
+                <a href="#">About</a>
+                <a href="#">Contact</a>
+            </nav>
+        </aside>
+        <div class="backdrop" data-pg-target="menu" data-pg-target-active="false" data-pg-target-functions="close-menu" data-pg-sidebar-backdrop></div>
+
+        <!-- The search: the same, from the top, with no backdrop. -->
+        <aside id="search" class="search" data-pg-target="search" data-pg-target-active="false" data-pg-target-scroll-lock="true" data-pg-sidebar data-lenis-prevent role="dialog" aria-label="Search">
+            <div data-pg-sidebar-main>
+                <input type="search" placeholder="Search…" aria-label="Search" />
+                <button class="btn" data-pg-target-functions="close-search">Cancel</button>
+            </div>
+        </aside>
+
+        <script type="module">
+            import { initLoadingProgress, startLoading } from "https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/dist/index.js";
+            import { initSidebar } from "https://cdn.jsdelivr.net/npm/@plusguard/sidebar@1.0.3/dist/index.js";
+            import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.2/dist/index.js";
+            import { initAnchor, setAnchorScroller } from "https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.3/dist/index.js";
+            import { initScrollbar } from "https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/dist/index.js";
+
+            /* ---------- Content that comes later ---------- */
+
+            // On a site this is a fetch — await (await fetch("/api/…")).text().
+            // Here the words wait in a <template>, and a timer is the server: it takes
+            // as long as the box at the top left says.
+            const later = async (id) => {
+                await new Promise((done) => setTimeout(done, window.pgDemo.ms));
+                return document.getElementById(id).innerHTML;
+            };
+
+            // The commands: with the page itself, whose line at the top waits for
+            // whatever is aria-busy.
+            const commands = document.getElementById("commands");
+            later("commands-later").then((html) => {
+                commands.innerHTML = html;
+                commands.setAttribute("aria-busy", "false");
+            });
+
+            // A tab's panel: the first time it opens, by a press, a link or the
+            // address. Watching its state covers all three; set before
+            // initTargetFunctions, which opens the one in the address.
+            const opened = new MutationObserver((records) => {
+                for (const { target } of records) fill(target);
+            });
+            const fill = async (panel) => {
+                if (!panel.dataset.later || panel.dataset.pgTargetActive !== "true") return;
+                const id = panel.dataset.later;
+                delete panel.dataset.later;
+                panel.setAttribute("aria-busy", "true");
+                const done = startLoading();
+                panel.innerHTML = await later(id);
+                panel.setAttribute("aria-busy", "false");
+                done();
+            };
+            for (const panel of document.querySelectorAll("[data-later]"))
+                opened.observe(panel, { attributeFilter: ["data-pg-target-active"] });
+
+            /* ---------- The packages ---------- */
+
+            // sidebar before targetFunctions: a panel is on its side by the time
+            // one opens.
+            initLoadingProgress();
+            initSidebar();
+            initTargetFunctions();
+            initAnchor();
+            initScrollbar();
+
+            /* ---------- Plus Scroll: Lenis and our own bar ---------- */
+
+            // Recommended, and on: start Lenis, hand it anchor's glides, and leave
+            // the bar in the page. autoToggle stops Lenis while the menu or the
+            // search locks the page. Either works without the other.
+            const wanted = { lenis: true, bar: true };
+            let lenis = null;
+            const smooth = async (on) => {
+                if (!on) {
+                    lenis?.destroy();
+                    lenis = null;
+                    setAnchorScroller(null);
+                    return;
+                }
+                const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
+                if (lenis || !wanted.lenis) return;
+                lenis = new Lenis({ autoRaf: true, autoToggle: true });
+                setAnchorScroller((top, ms, easing) =>
+                    lenis.scrollTo(top, ms ? { duration: ms / 1000, easing } : { immediate: true }),
+                );
+            };
+            // The bar taken hold of: a glide still running stops there.
+            const strip = document.querySelector("[data-pg-scrollbar]");
+            strip.addEventListener("pointerdown", () => lenis?.scrollTo(lenis.scroll, { immediate: true }));
+            smooth(true);
+
+            // The example's switches. With our strip out of the page, the
+            // browser's own bar shows.
+            const choices = (name, run) => {
+                const buttons = document.querySelectorAll(`[data-${name}-choice]`);
+                buttons.forEach((button) =>
+                    button.addEventListener("click", () => {
+                        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+                        wanted[name] = button.getAttribute(`data-${name}-choice`) === "on";
+                        run(wanted[name]);
+                    }),
+                );
+            };
+            choices("lenis", smooth);
+            choices("bar", (on) => (on ? document.body.prepend(strip) : strip.remove()));
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example, kept in this
+            // browser — an example open in another tab follows it.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>
